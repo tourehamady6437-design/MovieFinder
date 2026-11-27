@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">MovieFinder</string>
+    <string name="hint_query">Titre d\'un film</string>
+    <string name="btn_search">Rechercher</string>
+    <string name="msg_welcome">Entrez un titre de film pour commencer.</string>
+    <string name="msg_empty">Veuillez saisir un titre de film.</string>
+    <string name="msg_searching">Recherche de \'%1$s\'&#8230;</string>
+    <string name="cd_poster">Affiche du film</string>
+    <string name="msg_no_result">Aucun film trouvé</string>
+</resources>
