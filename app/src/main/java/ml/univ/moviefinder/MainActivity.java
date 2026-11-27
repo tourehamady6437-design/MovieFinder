@@ -9,7 +9,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
+import androidx.recyclerview.widget.GridLayoutManager;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,7 +34,8 @@ private MovieAdapter movieAdapter;
             return insets;
         });
         movieAdapter = new MovieAdapter();
-        binding.rvMovies.setLayoutManager(new LinearLayoutManager(this));
+        int spanCount = getResources().getInteger(R.integer.span_count);
+        binding.rvMovies.setLayoutManager(new GridLayoutManager(this, spanCount));
         binding.rvMovies.setAdapter(movieAdapter);
         binding.btnSearch.setOnClickListener(v -> onSearchClicked());
     }

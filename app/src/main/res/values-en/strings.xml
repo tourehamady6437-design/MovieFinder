@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MovieFinder</string>
+    <string name="hint_query">Movie title</string>
+    <string name="btn_search">Search</string>
+    <string name="msg_welcome">Enter a movie title to get started.</string>
+    <string name="msg_empty">Please enter a movie title.</string>
+    <string name="msg_searching">Searching for \'%1$s\'&#8230;</string>
+    <string name="cd_poster">Movie poster</string>
+    <string name="msg_no_result">No movie found</string>
+</resources>
