@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +20,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MovieFinder";
     private ActivityMainBinding binding;
 private MovieAdapter movieAdapter;
+private MoviesViewModel viewModel;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -37,7 +39,44 @@ private MovieAdapter movieAdapter;
         int spanCount = getResources().getInteger(R.integer.span_count);
         binding.rvMovies.setLayoutManager(new GridLayoutManager(this, spanCount));
         binding.rvMovies.setAdapter(movieAdapter);
+        movieAdapter.setMovies(FakeData.movies());
         binding.btnSearch.setOnClickListener(v -> onSearchClicked());
+        viewModel = new ViewModelProvider(this).get(MoviesViewModel.class);
+        viewModel.getMovies().observe(this, movies -> {
+            if (movies != null) {
+                movieAdapter.setMovies(movies);
+            }
+        });}
+
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Log.d(TAG, "onStart");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Log.d(TAG, "onResume");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Log.d(TAG, "onResume");
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Log.d(TAG, "onStop");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d(TAG, "onDestroy");
     }
 
     private void onSearchClicked() {
@@ -52,7 +91,8 @@ private MovieAdapter movieAdapter;
             }
         }
 
-     movieAdapter.setMovies(results);
+     viewModel.setMovies(results);
+
         binding.tvMessage.setText(results.isEmpty()
                 ? getString(R.string.msg_no_result)
                 : getString(R.string.msg_welcome));
