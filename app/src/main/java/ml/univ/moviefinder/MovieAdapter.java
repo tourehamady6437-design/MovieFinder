@@ -14,7 +14,14 @@ import java.util.List;
 public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHolder> {
 
     private final List<Movie> movies = new ArrayList<>();
+    public interface OnMovieClickListener {
+        void onMovieClick(Movie movie);
+    }
 
+    private final OnMovieClickListener listener;
+    public MovieAdapter(OnMovieClickListener listener) {
+        this.listener = listener;
+    }
     public void setMovies(List<Movie> newMovies) {
         movies.clear();
         if (newMovies != null) {
@@ -37,6 +44,11 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
         holder.tvTitle.setText(movie.getTitle());
         holder.tvYear.setText(movie.getYear());
         holder.tvType.setText(movie.getType());
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onMovieClick(movie);
+            }
+        });
     }
 
     @Override

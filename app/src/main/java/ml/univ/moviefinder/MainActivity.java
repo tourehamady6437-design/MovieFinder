@@ -2,7 +2,7 @@ package ml.univ.moviefinder;
 
 import android.os.Bundle;
 import android.util.Log;
-
+import android.content.Intent;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -35,7 +35,12 @@ private MoviesViewModel viewModel;
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
-        movieAdapter = new MovieAdapter();
+        movieAdapter = new MovieAdapter(movie -> {
+            Intent intent = new Intent(this, DetailActivity.class);
+            intent.putExtra(DetailActivity.EXTRA_TITLE, movie.getTitle());
+            intent.putExtra(DetailActivity.EXTRA_YEAR, movie.getYear());
+            startActivity(intent);
+        });
         int spanCount = getResources().getInteger(R.integer.span_count);
         binding.rvMovies.setLayoutManager(new GridLayoutManager(this, spanCount));
         binding.rvMovies.setAdapter(movieAdapter);
