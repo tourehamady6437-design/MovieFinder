@@ -8,4 +8,7 @@
     <string name="msg_searching">Searching for \'%1$s\'&#8230;</string>
     <string name="cd_poster">Movie poster</string>
     <string name="msg_no_result">No movie found</string>
+    <string name="menu_favorites">Favoris</string>
+    <string name="app_title">MovieFinder</string>
+    <string name="btn_share">Partager</string>
 </resources>

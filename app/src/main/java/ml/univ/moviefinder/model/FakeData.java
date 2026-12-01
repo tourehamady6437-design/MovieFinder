@@ -1,4 +1,4 @@
-package ml.univ.moviefinder;
+package ml.univ.moviefinder.model;
 
 import java.util.ArrayList;
 import java.util.List;

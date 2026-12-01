@@ -1,106 +1,80 @@
 package ml.univ.moviefinder;
 
-import android.os.Bundle;
-import android.util.Log;
 import android.content.Intent;
-import androidx.activity.EdgeToEdge;
+import android.os.Bundle;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
-import java.util.ArrayList;
+
 import java.util.List;
 
 import ml.univ.moviefinder.databinding.ActivityMainBinding;
-
+import ml.univ.moviefinder.model.MovieItem;
+import ml.univ.moviefinder.viewmodel.MoviesViewModel;
+import ml.univ.moviefinder.viewmodel.MoviesViewModel;
 public class MainActivity extends AppCompatActivity {
 
-    private static final String TAG = "MovieFinder";
     private ActivityMainBinding binding;
-private MovieAdapter movieAdapter;
-private MoviesViewModel viewModel;
+    private MoviesViewModel moviesViewModel;
+    private MovieAdapter movieAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        moviesViewModel = new ViewModelProvider(this).get(MoviesViewModel.class);
+
         movieAdapter = new MovieAdapter(movie -> {
-            Intent intent = new Intent(this, DetailActivity.class);
+            Intent intent = new Intent(MainActivity.this, DetailActivity.class);
             intent.putExtra(DetailActivity.EXTRA_TITLE, movie.getTitle());
             intent.putExtra(DetailActivity.EXTRA_YEAR, movie.getYear());
+            intent.putExtra(DetailActivity.EXTRA_IMDB_ID,movie.getImdbId());
             startActivity(intent);
         });
+
         int spanCount = getResources().getInteger(R.integer.span_count);
         binding.rvMovies.setLayoutManager(new GridLayoutManager(this, spanCount));
         binding.rvMovies.setAdapter(movieAdapter);
-        movieAdapter.setMovies(FakeData.movies());
-        binding.btnSearch.setOnClickListener(v -> onSearchClicked());
-        viewModel = new ViewModelProvider(this).get(MoviesViewModel.class);
-        viewModel.getMovies().observe(this, movies -> {
-            if (movies != null) {
+        binding.btnFavorites.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, FavoritesActivity.class);
+            startActivity(intent);
+        });
+        moviesViewModel.getMovies().observe(this, searchResponse -> {
+            if (searchResponse != null && searchResponse.getSearch() != null) {
+                @SuppressWarnings("unchecked")
+                List<MovieItem> movies = (List<MovieItem>) (List<?>) searchResponse.getSearch();
                 movieAdapter.setMovies(movies);
+                binding.tvMessage.setText("");
+            } else {
+                binding.tvMessage.setText("Aucun film trouvé.");
+                Toast.makeText(this, "Aucun film trouvé", Toast.LENGTH_SHORT).show();
             }
-        });}
+        });
 
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        Log.d(TAG, "onStart");
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        Log.d(TAG, "onResume");
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        Log.d(TAG, "onResume");
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        Log.d(TAG, "onStop");
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        Log.d(TAG, "onDestroy");
-    }
-
-    private void onSearchClicked() {
-        String query = binding.etQuery.getText().toString().trim();
-        Log.d(TAG, "Recherche : " + query);
-        binding.tvMessage.setText(getString(R.string.msg_searching, query));
-
-        List<Movie> results = new ArrayList<>();
-        for (Movie m : FakeData.movies()) {
-            if (m.getTitle().toLowerCase().contains(query.toLowerCase())) {
-                results.add(m);
+        moviesViewModel.getError().observe(this, errorMessage -> {
+            if (errorMessage != null && !errorMessage.isEmpty()) {
+                binding.tvMessage.setText(errorMessage);
+                Toast.makeText(this, errorMessage, Toast.LENGTH_SHORT).show();
             }
-        }
+        });
 
-     viewModel.setMovies(results);
+        binding.btnSearch.setOnClickListener(v -> {
+            String query = binding.etquery.getText() != null
+                    ? binding.etquery.getText().toString().trim()
+                    : "";
+            if (!query.isEmpty()) {
+                binding.tvMessage.setText("Recherche en cours...");
+                moviesViewModel.searchMovies(query);
+            } else {
+                Toast.makeText(this, "Entrez un titre de film", Toast.LENGTH_SHORT).show();
+            }
+        });
 
-        binding.tvMessage.setText(results.isEmpty()
-                ? getString(R.string.msg_no_result)
-                : getString(R.string.msg_welcome));
+        moviesViewModel.searchMovies("Inception");
     }
-
 }

@@ -3,26 +3,33 @@ package ml.univ.moviefinder;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.util.ArrayList;
 import java.util.List;
 
+import ml.univ.moviefinder.model.MovieItem;
+
 public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHolder> {
 
-    private final List<Movie> movies = new ArrayList<>();
+    private final List<MovieItem> movies = new ArrayList<>();
+    private final OnMovieClickListener listener;
+
     public interface OnMovieClickListener {
-        void onMovieClick(Movie movie);
+        void onMovieClick(MovieItem movie);
     }
 
-    private final OnMovieClickListener listener;
     public MovieAdapter(OnMovieClickListener listener) {
         this.listener = listener;
     }
-    public void setMovies(List<Movie> newMovies) {
+
+    public void setMovies(List<MovieItem> newMovies) {
         movies.clear();
         if (newMovies != null) {
             movies.addAll(newMovies);
@@ -40,15 +47,41 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
 
     @Override
     public void onBindViewHolder(@NonNull MovieViewHolder holder, int position) {
-        Movie movie = movies.get(position);
-        holder.tvTitle.setText(movie.getTitle());
-        holder.tvYear.setText(movie.getYear());
-        holder.tvType.setText(movie.getType());
+        MovieItem movie = movies.get(position);
+
+        String title = movie.getTitle();
+        holder.tvTitle.setText((title != null && !title.trim().isEmpty() && !"N/A".equalsIgnoreCase(title))
+                ? title.trim()
+                : "Titre indisponible");
+
+        String year = movie.getYear();
+        holder.tvYear.setText((year != null && !"N/A".equalsIgnoreCase(year)) ? year : "");
+
+        String type = movie.getType();
+        holder.tvType.setText((type != null && !"N/A".equalsIgnoreCase(type)) ? type : "");
+
+        String posterUrl = movie.getPoster();
+        if (posterUrl != null && !posterUrl.trim().isEmpty() && !"N/A".equalsIgnoreCase(posterUrl.trim())) {
+            Glide.with(holder.itemView.getContext())
+                    .load(posterUrl.trim())
+                    .placeholder(android.R.drawable.ic_menu_gallery)
+                    .error(android.R.drawable.ic_menu_gallery)
+                    .into(holder.ivPoster);
+        } else {
+            holder.ivPoster.setImageResource(android.R.drawable.ic_menu_gallery);
+        }
+
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onMovieClick(movie);
             }
         });
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull MovieViewHolder holder) {
+        super.onViewRecycled(holder);
+        Glide.with(holder.itemView.getContext()).clear(holder.ivPoster);
     }
 
     @Override
@@ -60,12 +93,14 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
         TextView tvTitle;
         TextView tvYear;
         TextView tvType;
+        ImageView ivPoster;
 
         MovieViewHolder(@NonNull View itemView) {
             super(itemView);
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvYear = itemView.findViewById(R.id.tvYear);
             tvType = itemView.findViewById(R.id.tvType);
+            ivPoster = itemView.findViewById(R.id.ivPoster);
         }
     }
 }
